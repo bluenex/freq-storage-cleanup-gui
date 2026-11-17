@@ -3,6 +3,7 @@
 mod ask_yes_no;
 mod group_color;
 mod review_plan;
+mod run_plan;
 mod run_snapshots;
 mod scan_with_progress;
 mod select;
@@ -11,11 +12,12 @@ mod truncate;
 use std::thread;
 use std::time::Duration;
 
-use freq_storage_cleanup::clean::{build_plan, execute};
+use freq_storage_cleanup::clean::build_plan;
 use freq_storage_cleanup::listing::format_size;
 use freq_storage_cleanup::rules::home;
 
 use review_plan::review_plan;
+use run_plan::run_plan;
 use run_snapshots::run_snapshots;
 use scan_with_progress::scan_with_progress;
 use select::{Choice, SelectState, run_select};
@@ -35,7 +37,7 @@ fn main() -> std::io::Result<()> {
                     continue;
                 }
                 println!();
-                execute(&plan, |line| println!("{line}"));
+                run_plan(&plan);
                 break;
             }
         }
