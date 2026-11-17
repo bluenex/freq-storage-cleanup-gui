@@ -10,6 +10,14 @@ A small native macOS app (Rust + egui) that finds disk space I free up often, sh
 
 The script builds the release binary when needed and opens the window. Requires a Rust toolchain.
 
+There is also a terminal version with the same targets and steps:
+
+```sh
+./cli
+```
+
+It scans with a progress line, then shows an arrow-key checklist: `↑`/`↓` move, `Space` toggles, `a`/`n` select all or none, `h` hides 0 B rows, `s` skips to snapshots, `Enter` reviews, `q` quits. It prints every step and asks before running them, then handles snapshots and reports the space freed.
+
 ## What it cleans
 
 The rules are hard-coded. The app has no free-form path input.
