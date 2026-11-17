@@ -1,7 +1,7 @@
 use eframe::egui::{self, Color32, RichText, Sense, vec2};
 
-use super::format_size::format_size;
 use super::state::App;
+use crate::listing::format_size;
 
 impl App {
     /// The whole disk as one strip: other used space, cleanable space, the

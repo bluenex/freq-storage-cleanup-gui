@@ -1,9 +1,7 @@
 mod app;
-mod clean;
-mod rules;
-mod scan;
-mod snapshots;
 mod worker;
+
+use freq_storage_cleanup::{clean, listing, rules, scan, snapshots};
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {

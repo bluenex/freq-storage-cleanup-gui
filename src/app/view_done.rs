@@ -1,7 +1,7 @@
 use eframe::egui::{self, RichText};
 
-use super::format_size::format_size;
 use super::state::{App, Screen};
+use crate::listing::format_size;
 
 impl App {
     pub fn show_done(&mut self, ui: &mut egui::Ui) {
