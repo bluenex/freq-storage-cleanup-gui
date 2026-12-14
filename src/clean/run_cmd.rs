@@ -5,6 +5,13 @@ use anyhow::{Context, Result, bail};
 
 use crate::rules::{Cmd, home};
 
+/// A fixed PATH, so tools that are scripts (like pnpm) find Homebrew's node.
+const TOOL_PATH: &str = if cfg!(target_os = "macos") {
+    "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+} else {
+    "/usr/local/bin:/usr/bin:/bin"
+};
+
 /// Runs the tool and returns its combined output.
 pub fn run_cmd(cmd: &Cmd) -> Result<String> {
     let home = home();
@@ -17,11 +24,10 @@ pub fn run_cmd(cmd: &Cmd) -> Result<String> {
         })
         .find(|p| p.exists())
         .with_context(|| format!("not found: {}", cmd.programs.join(", ")))?;
-    // A fixed PATH, so tools that are scripts (like pnpm) find Homebrew's node.
     let out = Command::new(program)
         .args(cmd.args)
         .current_dir(&home)
-        .env("PATH", "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin")
+        .env("PATH", TOOL_PATH)
         .output()?;
     let text = format!(
         "{}{}",

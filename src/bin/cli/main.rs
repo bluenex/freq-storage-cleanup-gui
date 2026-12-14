@@ -43,7 +43,10 @@ fn main() -> std::io::Result<()> {
         }
     }
 
-    run_snapshots();
+    // Local snapshots are Time Machine, which only macOS has.
+    if cfg!(target_os = "macos") {
+        run_snapshots();
+    }
 
     println!("\nRe-scanning…");
     // Gives APFS time to report freed space.

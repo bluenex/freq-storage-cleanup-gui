@@ -54,7 +54,7 @@ pub fn run_select(state: &mut SelectState, disk: Option<DiskSpace>) -> io::Resul
             KeyCode::Char('a') => state.select_all(true),
             KeyCode::Char('n') => state.select_all(false),
             KeyCode::Char('h') => state.toggle_hide_empty(),
-            KeyCode::Char('s') => return Ok(Choice::SnapshotsOnly),
+            KeyCode::Char('s') if cfg!(target_os = "macos") => return Ok(Choice::SnapshotsOnly),
             KeyCode::Enter if state.items.iter().any(|i| i.selected && i.keep_reason.is_none()) => {
                 return Ok(Choice::Review);
             }

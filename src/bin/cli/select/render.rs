@@ -11,7 +11,12 @@ use crate::group_color::group_color;
 use crate::truncate::truncate;
 
 const BAR_WIDTH: usize = 20;
-const HELP: &str = "↑↓ move · space toggle · a all · n none · h hide 0 B · s snapshots only · enter review · q quit";
+/// Snapshots are Time Machine, so the `s` key exists only on macOS.
+const HELP: &str = if cfg!(target_os = "macos") {
+    "↑↓ move · space toggle · a all · n none · h hide 0 B · s snapshots only · enter review · q quit"
+} else {
+    "↑↓ move · space toggle · a all · n none · h hide 0 B · enter review · q quit"
+};
 
 fn bar(fraction: f64) -> String {
     let filled = ((fraction * BAR_WIDTH as f64).round() as usize).clamp(1, BAR_WIDTH);
