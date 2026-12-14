@@ -1,6 +1,6 @@
 use glob::MatchOptions;
 
-use super::types::{Clean, Cmd, Expand, Rule};
+use super::types::{Clean, Cmd, Expand, Os, Rule};
 
 /// `*` must not cross `/`, so a match can't jump to a deeper or unrelated dir.
 pub const GLOB_OPTIONS: MatchOptions = MatchOptions {
@@ -35,7 +35,7 @@ pub const SIMCTL_ERASE_ALL: Cmd = Cmd {
 
 /// Module files are read-only, so a plain delete fails.
 pub const GO_CLEAN_MODCACHE: Cmd = Cmd {
-    programs: &["/opt/homebrew/bin/go", "/usr/local/go/bin/go"],
+    programs: &["/opt/homebrew/bin/go", "/usr/local/go/bin/go", "/usr/bin/go"],
     args: &["clean", "-modcache"],
 };
 
@@ -55,6 +55,7 @@ const OLD_PROJECTS: &str = "Old projects in ~/Dev";
 pub const RULES: &[Rule] = &[
     Rule {
         label: "Turbo cache",
+        os: Os::Any,
         group: CACHES,
         patterns: &[
             "~/orca/workspaces/*/*/node_modules/.cache/turbo",
@@ -66,6 +67,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Next.js build",
+        os: Os::Any,
         group: CACHES,
         patterns: &["~/orca/workspaces/*/*/apps/*/.next", "~/Dev/_papaya/*/apps/*/.next"],
         expand: Expand::Worktree { depth: 3 },
@@ -74,6 +76,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Yarn cache",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &["~/Library/Caches/Yarn"],
         expand: Expand::Each,
@@ -81,7 +84,17 @@ pub const RULES: &[Rule] = &[
         running_app: None,
     },
     Rule {
+        label: "Yarn cache",
+        os: Os::Linux,
+        group: CACHES,
+        patterns: &["~/.cache/yarn"],
+        expand: Expand::Each,
+        clean: Clean::RemoveDirs,
+        running_app: None,
+    },
+    Rule {
         label: "npm cache",
+        os: Os::Any,
         group: CACHES,
         patterns: &["~/.npm/_cacache"],
         expand: Expand::Each,
@@ -90,6 +103,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "npx cache",
+        os: Os::Any,
         group: CACHES,
         patterns: &["~/.npm/_npx"],
         expand: Expand::Each,
@@ -98,6 +112,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "pnpm metadata cache",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &["~/Library/Caches/pnpm"],
         expand: Expand::Each,
@@ -106,6 +121,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "pnpm store",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &["~/Library/pnpm/store/v*"],
         expand: Expand::Newest,
@@ -115,6 +131,7 @@ pub const RULES: &[Rule] = &[
     // Each pnpm major version uses its own store dir and never reads older ones.
     Rule {
         label: "Old pnpm stores",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &["~/Library/pnpm/store/v*"],
         expand: Expand::AllButNewest,
@@ -122,7 +139,26 @@ pub const RULES: &[Rule] = &[
         running_app: None,
     },
     Rule {
+        label: "pnpm metadata cache",
+        os: Os::Linux,
+        group: CACHES,
+        patterns: &["~/.cache/pnpm"],
+        expand: Expand::Each,
+        clean: Clean::RemoveDirs,
+        running_app: None,
+    },
+    Rule {
+        label: "Old pnpm stores",
+        os: Os::Linux,
+        group: CACHES,
+        patterns: &["~/.local/share/pnpm/store/v*"],
+        expand: Expand::AllButNewest,
+        clean: Clean::RemoveDirs,
+        running_app: None,
+    },
+    Rule {
         label: "Bun cache",
+        os: Os::Any,
         group: CACHES,
         patterns: &["~/.bun/install/cache"],
         expand: Expand::Each,
@@ -131,6 +167,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "uv cache",
+        os: Os::Any,
         group: CACHES,
         patterns: &["~/.cache/uv"],
         expand: Expand::Each,
@@ -139,6 +176,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Go module cache",
+        os: Os::Any,
         group: CACHES,
         patterns: &["~/go/pkg/mod"],
         expand: Expand::Each,
@@ -147,6 +185,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "CocoaPods cache",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &["~/Library/Caches/CocoaPods"],
         expand: Expand::Each,
@@ -155,6 +194,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "node-gyp, React Native, dotslash",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &[
             "~/Library/Caches/node-gyp",
@@ -166,7 +206,17 @@ pub const RULES: &[Rule] = &[
         running_app: None,
     },
     Rule {
+        label: "node-gyp, dotslash",
+        os: Os::Linux,
+        group: CACHES,
+        patterns: &["~/.cache/node-gyp", "~/.cache/dotslash"],
+        expand: Expand::All,
+        clean: Clean::RemoveDirs,
+        running_app: None,
+    },
+    Rule {
         label: "Homebrew cache",
+        os: Os::MacOs,
         group: CACHES,
         patterns: &["~/Library/Caches/Homebrew"],
         expand: Expand::Each,
@@ -175,6 +225,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Xcode DerivedData",
+        os: Os::MacOs,
         group: XCODE,
         patterns: &["~/Library/Developer/Xcode/DerivedData"],
         expand: Expand::Each,
@@ -183,6 +234,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "iOS DeviceSupport",
+        os: Os::MacOs,
         group: XCODE,
         patterns: &["~/Library/Developer/Xcode/iOS DeviceSupport/*"],
         expand: Expand::DeviceSupport,
@@ -191,6 +243,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Unavailable simulators",
+        os: Os::MacOs,
         group: XCODE,
         patterns: &["~/Library/Developer/CoreSimulator/Devices"],
         expand: Expand::UnavailableSimulators,
@@ -199,6 +252,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Simulator data (erase all)",
+        os: Os::MacOs,
         group: XCODE,
         patterns: &["~/Library/Developer/CoreSimulator/Devices"],
         expand: Expand::Each,
@@ -207,6 +261,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Gradle caches",
+        os: Os::Any,
         group: ANDROID,
         patterns: &["~/.gradle/caches"],
         expand: Expand::Each,
@@ -215,6 +270,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Emulator snapshots",
+        os: Os::MacOs,
         group: ANDROID,
         patterns: &["~/.android/avd/*.avd/snapshots"],
         expand: Expand::All,
@@ -222,7 +278,17 @@ pub const RULES: &[Rule] = &[
         running_app: Some("qemu-system-aarch64"),
     },
     Rule {
+        label: "Emulator snapshots",
+        os: Os::Linux,
+        group: ANDROID,
+        patterns: &["~/.android/avd/*.avd/snapshots"],
+        expand: Expand::All,
+        clean: Clean::RemoveDirs,
+        running_app: Some("qemu-system-x86_64"),
+    },
+    Rule {
         label: "Android NDK 27.0",
+        os: Os::MacOs,
         group: ANDROID,
         patterns: &["~/Library/Android/sdk/ndk/27.0.12077973"],
         expand: Expand::Each,
@@ -231,6 +297,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Chrome code-sign clones",
+        os: Os::MacOs,
         group: APPS,
         patterns: &["$USER_VAR/X/com.google.Chrome.code_sign_clone/code_sign_clone.*"],
         expand: Expand::AllButNewest,
@@ -239,6 +306,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Chrome web cache",
+        os: Os::MacOs,
         group: APPS,
         patterns: &["~/Library/Caches/Google"],
         expand: Expand::Each,
@@ -246,7 +314,17 @@ pub const RULES: &[Rule] = &[
         running_app: None,
     },
     Rule {
+        label: "Chrome web cache",
+        os: Os::Linux,
+        group: APPS,
+        patterns: &["~/.cache/google-chrome"],
+        expand: Expand::Each,
+        clean: Clean::RemoveDirs,
+        running_app: None,
+    },
+    Rule {
         label: "Chrome on-device AI model",
+        os: Os::MacOs,
         group: APPS,
         patterns: &["~/Library/Application Support/Google/Chrome/OptGuideOnDeviceModel"],
         expand: Expand::Each,
@@ -254,7 +332,17 @@ pub const RULES: &[Rule] = &[
         running_app: Some("Google Chrome"),
     },
     Rule {
+        label: "Chrome on-device AI model",
+        os: Os::Linux,
+        group: APPS,
+        patterns: &["~/.config/google-chrome/OptGuideOnDeviceModel"],
+        expand: Expand::Each,
+        clean: Clean::RemoveDirs,
+        running_app: Some("chrome"),
+    },
+    Rule {
         label: "Claude desktop VM bundles",
+        os: Os::MacOs,
         group: APPS,
         patterns: &["~/Library/Application Support/Claude/vm_bundles"],
         expand: Expand::Each,
@@ -263,6 +351,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Notion offline cache",
+        os: Os::MacOs,
         group: APPS,
         patterns: &["~/Library/Application Support/Notion/Partitions"],
         expand: Expand::Each,
@@ -271,6 +360,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Updater downloads",
+        os: Os::MacOs,
         group: APPS,
         patterns: &[
             "~/Library/Caches/orca-updater",
@@ -284,6 +374,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Docker Desktop VM and cask",
+        os: Os::MacOs,
         group: LEFTOVERS,
         patterns: &[
             "~/Library/Containers/com.docker.docker/Data/vms",
@@ -295,6 +386,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Podman machine",
+        os: Os::MacOs,
         group: LEFTOVERS,
         patterns: &["~/.local/share/containers/podman/machine"],
         expand: Expand::Each,
@@ -303,6 +395,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Miniconda",
+        os: Os::MacOs,
         group: LEFTOVERS,
         patterns: &["/opt/homebrew/Caskroom/miniconda"],
         expand: Expand::Each,
@@ -311,6 +404,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         label: "Old Node versions (v18, v20, v22.4)",
+        os: Os::MacOs,
         group: LEFTOVERS,
         patterns: &[
             "~/.nvm/versions/node/v18.14.0",
@@ -324,6 +418,7 @@ pub const RULES: &[Rule] = &[
     // `_[!p]*` is every `_` folder except `_papaya`, whose worktrees are covered above.
     Rule {
         label: "Build output",
+        os: Os::Any,
         group: OLD_PROJECTS,
         patterns: &[
             "~/Dev/_[!p]*/*/node_modules",

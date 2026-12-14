@@ -8,7 +8,11 @@ use crate::rules::RULES;
 
 pub fn scan_all(on_event: &(dyn Fn(ScanEvent) + Sync)) -> ScanResult {
     let mut items: Vec<Item> = thread::scope(|s| {
-        let handles: Vec<_> = RULES.iter().map(|rule| s.spawn(|| expand_rule(rule))).collect();
+        let handles: Vec<_> = RULES
+            .iter()
+            .filter(|rule| rule.os.is_current())
+            .map(|rule| s.spawn(|| expand_rule(rule)))
+            .collect();
         handles.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
     });
 

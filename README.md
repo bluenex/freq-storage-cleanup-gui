@@ -1,6 +1,6 @@
 # freq-storage-cleanup
 
-A small native macOS app (Rust + egui) that finds disk space I free up often, shows how big each item is, and deletes the ones I pick.
+A small Rust tool that finds disk space I free up often, shows how big each item is, and deletes the ones I pick. On macOS it has a native window (egui) and a terminal version. On Linux it has the terminal version only.
 
 ## Run
 
@@ -8,19 +8,21 @@ A small native macOS app (Rust + egui) that finds disk space I free up often, sh
 ./app
 ```
 
-The script builds the release binary when needed and opens the window. Requires a Rust toolchain.
+The script builds the release binary when needed and opens the window. It needs a Rust toolchain and works on macOS only.
 
-There is also a terminal version with the same targets and steps:
+The terminal version runs on macOS and Linux, with the same targets and steps:
 
 ```sh
 ./cli
 ```
 
-It scans with a progress line, then shows an arrow-key checklist: `↑`/`↓` move, `Space` toggles, `a`/`n` select all or none, `h` hides 0 B rows, `s` skips to snapshots, `Enter` reviews, `q` quits. It prints every step and asks before running them, then handles snapshots and reports the space freed.
+It scans with a progress line, then shows an arrow-key checklist: `↑`/`↓` move, `Space` toggles, `a`/`n` select all or none, `h` hides 0 B rows, `s` skips to snapshots (macOS only), `Enter` reviews, `q` quits. It prints every step and asks before running them. On macOS it then handles Time Machine snapshots. Finally it reports the space freed.
 
 ## What it cleans
 
-The rules are hard-coded. The app has no free-form path input.
+The rules are hard-coded. The app has no free-form path input. Each rule runs on macOS, Linux, or both, and a row appears only when its path exists.
+
+### macOS
 
 | Target | Path | How |
 |---|---|---|
@@ -52,7 +54,26 @@ The rules are hard-coded. The app has no free-form path input.
 | Build output in old projects | `~/Dev/_*/*/{node_modules,.next,target}` and one level deeper, not `_papaya` | delete, skips dirs changed in the last 30 days |
 | Time Machine local snapshots | `tmutil listlocalsnapshots /` | `tmutil deletelocalsnapshots`, keeps the last-backup reference (and any `(dataless)` one) |
 
-To change the targets, edit `src/rules/constants.rs`.
+### Linux
+
+| Target | Path | How |
+|---|---|---|
+| Turbo cache and Next.js build, per worktree | same as macOS | delete |
+| npm, npx, Bun, uv caches | same as macOS | delete |
+| Go module cache | `~/go/pkg/mod` | `go clean -modcache` |
+| Yarn cache | `~/.cache/yarn` | delete |
+| pnpm metadata cache | `~/.cache/pnpm` | delete |
+| Old pnpm stores | `~/.local/share/pnpm/store/v*`, all but the newest | delete |
+| node-gyp, dotslash caches | `~/.cache/{node-gyp,dotslash}` | delete |
+| Gradle caches | `~/.gradle/caches` | delete |
+| Android emulator snapshots | `~/.android/avd/*.avd/snapshots` | delete, only while the emulator is off |
+| Chrome web cache | `~/.cache/google-chrome` | delete |
+| Chrome on-device AI model | `~/.config/google-chrome/OptGuideOnDeviceModel` | delete, only while Chrome is closed |
+| Build output in old projects | same as macOS | delete, skips dirs changed in the last 30 days |
+
+Linux has no snapshot step, and no rule needs a password.
+
+To change the targets, edit `src/rules/constants.rs`. Each rule's `os` field says where it runs.
 
 ## How it works
 
@@ -60,5 +81,5 @@ To change the targets, edit `src/rules/constants.rs`.
 2. **Select:** tick rows. The disk bar shows free space before and after.
 3. **Confirm:** lists every path and command before anything runs.
 4. **Clean:** deletes files directly, not to the Trash. Each path is checked again first: it must match its rule and contain no symlinks.
-5. **Snapshots:** deletes local snapshots last, because snapshots taken before the cleanup still hold the deleted files. It asks for your password only if `tmutil` needs root.
+5. **Snapshots (macOS only):** deletes local snapshots last, because snapshots taken before the cleanup still hold the deleted files. It asks for your password only if `tmutil` needs root.
 6. **Re-scan:** shows the space freed.

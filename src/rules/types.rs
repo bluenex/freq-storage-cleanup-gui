@@ -29,8 +29,27 @@ pub enum Clean {
     Run(&'static Cmd),
 }
 
+/// Which systems a rule runs on.
+#[derive(PartialEq)]
+pub enum Os {
+    Any,
+    MacOs,
+    Linux,
+}
+
+impl Os {
+    pub fn is_current(&self) -> bool {
+        match self {
+            Os::Any => true,
+            Os::MacOs => cfg!(target_os = "macos"),
+            Os::Linux => cfg!(target_os = "linux"),
+        }
+    }
+}
+
 pub struct Rule {
     pub label: &'static str,
+    pub os: Os,
     /// The list header for rows that aren't in a worktree.
     pub group: &'static str,
     /// Globs; see `resolve_pattern` for the allowed prefixes.
